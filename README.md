@@ -69,6 +69,10 @@ and an observer. Numbers are strings, `"3/4"` or `"-2"`, at most 40 digits each.
 Reactionless drives, "anti-gravity" devices, claims about any experiment, and metrics nobody published.
 Prose proposals are closed: bring a witness, a reviewed transcription, or a checker improvement.
 
+## Work that set no record
+
+Days without a record still count here: add what you tried, how far it got and why it stopped to the attempts log. It earns no record, and it saves the next person the same days. See [ATTEMPTS.md](ATTEMPTS.md).
+
 ## Licence
 
 Code under Apache-2.0. Witnesses and write-ups under CC-BY-4.0.
