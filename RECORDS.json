@@ -1,0 +1,6 @@
+{
+  "note": "Written by the host when a contribution is accepted. A key is held once; later witnesses for it earn 'also found'.",
+  "records": [
+    { "metric": "alcubierre-v2", "condition": "WEC", "observer": "eulerian", "file": "alcubierre-v2-wall.json", "author": "seed", "date": "2026-11-27" }
+  ]
+}

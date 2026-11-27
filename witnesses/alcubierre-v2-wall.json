@@ -1,0 +1,7 @@
+{
+  "metric": "alcubierre-v2",
+  "point": ["0", "0", "1", "0"],
+  "observer": { "kind": "eulerian" },
+  "note": "Seed witness: the bubble wall at r = 1, off the axis of motion. Alcubierre's own result.",
+  "author": "seed"
+}
