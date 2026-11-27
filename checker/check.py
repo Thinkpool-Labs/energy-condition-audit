@@ -27,6 +27,13 @@ from catalogue import CATALOGUE  # noqa: E402
 from spacetime import PointGeometry, arb_of, rational  # noqa: E402
 
 KEYS = {"metric", "point", "observer", "note", "author"}
+OBSERVER_KEYS = {"eulerian": {"kind"}, "null": {"kind", "direction"}, "timelike": {"kind", "direction", "beta"}}
+
+
+def numbers(v, n: int, what: str):
+    if not isinstance(v, list) or len(v) != n:
+        raise ValueError(f"{what} is a list of {n} numbers written as strings")
+    return [rational(c) for c in v]
 
 
 def judge(w: dict) -> dict:
@@ -36,35 +43,40 @@ def judge(w: dict) -> dict:
     entry = CATALOGUE.get(w.get("metric"))
     if entry is None:
         raise ValueError(f"metric not in the catalogue: {w.get('metric')!r}")
-    point = tuple(rational(c) for c in w["point"])
-    if len(point) != 4:
-        raise ValueError("point is (t, x, y, z)")
-    obs = w["observer"]
-    kind = obs.get("kind")
+    point = tuple(numbers(w.get("point"), 4, "point (t, x, y, z)"))
+    obs = w.get("observer")
+    kind = obs.get("kind") if isinstance(obs, dict) else None
+    if kind not in OBSERVER_KEYS or set(obs) != OBSERVER_KEYS[kind]:
+        raise ValueError("observer is {kind: eulerian} | {kind: null, direction} | {kind: timelike, direction, beta}")
 
     geo = PointGeometry(entry["build"](), point)
     n = geo.eulerian()
     if kind == "eulerian":
         v, condition = n, "WEC"
     elif kind in ("null", "timelike"):
-        d = [rational(c) for c in obs["direction"]]
-        if len(d) != 3 or all(c == 0 for c in d):
+        d = numbers(obs["direction"], 3, "direction (dx, dy, dz)")
+        if all(c == 0 for c in d):
             raise ValueError("direction is a nonzero (dx, dy, dz)")
         s = geo.spatial_unit(n, d)
         if kind == "null":
             v, condition = [n[a] + s[a] for a in range(4)], "NEC"
         else:
             beta = rational(obs["beta"])
-            if not (0 <= beta < 1):
-                raise ValueError("beta must satisfy 0 <= beta < 1")
+            if not (0 < beta < 1):
+                raise ValueError("beta must satisfy 0 < beta < 1 (beta = 0 is the eulerian observer)")
             gamma = 1 / (1 - arb_of(beta) ** 2).sqrt()
             v, condition = [gamma * (n[a] + arb_of(beta) * s[a]) for a in range(4)], "WEC"
-    else:
-        raise ValueError("observer.kind is eulerian, null or timelike")
-
     value = geo.T(v, v)
     certified = bool(value < 0)
+    # For a null or boosted observer, also ask what the Eulerian observer sees at the same point. A
+    # violation the Eulerian observer certainly can't see (its density is proved >= 0) is a different,
+    # harder finding than one it sees too, and it is credited under its own key.
+    hidden = False
+    if certified and kind != "eulerian":
+        rho = geo.T(n, n)
+        hidden = bool(rho >= 0)
     return {
+        "hidden": hidden,
         "verdict": "VALID" if certified else "INVALID",
         "metric": w["metric"],
         "condition": condition,

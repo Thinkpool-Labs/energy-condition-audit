@@ -42,23 +42,29 @@ def alcubierre_subluminal():
     return alcubierre(vs=R_(1, 10))
 
 
+# "teaching": the answer has been known for decades. Witnesses for these entries are checked like any
+# other but never credited; they are for learning the file format and the checker.
 CATALOGUE = {
     "minkowski": {
+        "teaching": True,
         "build": minkowski,
         "source": "flat spacetime; control entry",
         "claim": "T = 0 everywhere: no witness can be valid",
     },
     "schwarzschild-isotropic": {
+        "teaching": True,
         "build": schwarzschild_isotropic,
         "source": "Schwarzschild in isotropic coordinates, M = 1; control entry (vacuum, r > 1/2)",
         "claim": "T = 0 outside the horizon: no witness can be valid",
     },
     "alcubierre-v2": {
+        "teaching": True,
         "build": alcubierre,
         "source": "Alcubierre 1994, gr-qc/0009013; vs = 2, sigma = 8, R = 1",
         "claim": "Eulerian energy density is negative on the bubble wall (WEC violated)",
     },
     "alcubierre-v0.1": {
+        "teaching": True,
         "build": alcubierre_subluminal,
         "source": "Alcubierre form at vs = 1/10, sigma = 8, R = 1",
         "claim": "WEC violated for any vs != 0 (Eulerian density is -vs^2 (y^2+z^2)/(32 pi r^2) f'(r)^2)",

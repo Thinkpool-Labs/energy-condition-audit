@@ -1,6 +1,4 @@
 {
-  "note": "Written by the host when a contribution is accepted. A key is held once; later witnesses for it earn 'also found'.",
-  "records": [
-    { "metric": "alcubierre-v2", "condition": "WEC", "observer": "eulerian", "file": "alcubierre-v2-wall.json", "author": "seed", "date": "2026-11-27" }
-  ]
+ "note": "Written by the host when a contribution is accepted. Key: (metric, condition, observer kind, hidden), where hidden means the Eulerian observer is proved to see non-negative energy at the same point. Teaching entries are never credited. Nothing is held yet: the first creditable entries are the contested metrics in TASKS.md, once transcribed and reviewed.",
+ "records": []
 }

@@ -6,6 +6,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 import flint
+import pytest
 import sympy as sp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checker"))
@@ -84,3 +85,46 @@ def test_refuses_floats_and_unknowns():
     with pytest.raises(ValueError):
         judge({"metric": "alcubierre-v2", "point": ["0", "0", "1", "0"],
                "observer": {"kind": "timelike", "direction": ["1", "0", "0"], "beta": "1"}})
+
+
+def test_exponent_strings_are_refused_before_parsing():
+    import time
+    t0 = time.time()
+    with pytest.raises(ValueError):
+        judge({"metric": "alcubierre-v2", "point": ["1e300000000", "0", "1", "0"], "observer": {"kind": "eulerian"}})
+    assert time.time() - t0 < 1
+    for bad in ("1.5", "1_0", " 1", "1/0", "0x10"):
+        with pytest.raises(ValueError):
+            judge({"metric": "alcubierre-v2", "point": [bad, "0", "1", "0"], "observer": {"kind": "eulerian"}})
+
+
+def test_strict_shapes():
+    with pytest.raises(ValueError):
+        judge({"metric": "alcubierre-v2", "point": "0010", "observer": {"kind": "eulerian"}})
+    with pytest.raises(ValueError):
+        judge({"metric": "alcubierre-v2", "point": ["0", "0", "1", "0"], "observer": {"kind": "eulerian", "beta": "1/2"}})
+    with pytest.raises(ValueError):  # beta = 0 is the eulerian observer under another name
+        judge({"metric": "alcubierre-v2", "point": ["0", "0", "1", "0"],
+               "observer": {"kind": "timelike", "direction": ["1", "0", "0"], "beta": "0"}})
+
+
+def test_hidden_violation_is_told_apart():
+    on_axis = judge({"metric": "alcubierre-v0.1", "point": ["0", "1", "0", "0"],
+                     "observer": {"kind": "null", "direction": ["1", "0", "0"]}})
+    assert on_axis["verdict"] == "VALID"
+    assert on_axis["hidden"] is False  # Eulerian density there is exactly 0: the ball straddles 0, not proved >= 0
+    wall = judge({"metric": "alcubierre-v2", "point": ["0", "0", "1", "0"],
+                  "observer": {"kind": "null", "direction": ["1", "0", "0"]}})
+    assert wall["verdict"] == "VALID" and wall["hidden"] is False  # the Eulerian observer sees it too
+
+
+def test_teaching_entries_are_never_credited(tmp_path):
+    import shutil
+    import subprocess
+    root = Path(__file__).resolve().parents[1]
+    copy = tmp_path / "pool"
+    shutil.copytree(root, copy, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+    (copy / "witnesses" / "try.json").write_text(
+        '{"metric": "alcubierre-v0.1", "point": ["0", "1", "0", "0"], "observer": {"kind": "null", "direction": ["1", "0", "0"]}}')
+    r = subprocess.run([sys.executable, "-I", "checker/check_all.py"], cwd=copy, capture_output=True, text=True)
+    assert r.returncode == 1, r.stdout

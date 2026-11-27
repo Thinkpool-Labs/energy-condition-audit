@@ -10,6 +10,7 @@ balls, which keeps a check to seconds for the metrics in the catalogue.
 """
 from __future__ import annotations
 
+import re
 from fractions import Fraction
 
 import flint
@@ -88,14 +89,15 @@ def to_arb(expr: sp.Expr, env: dict) -> flint.arb:
     return fn(to_arb(expr.args[0], env))
 
 
-def rational(s: str, limit_digits: int = 40) -> Fraction:
-    """A coordinate or component written as 'p/q' or an integer. No floats, bounded size."""
-    if not isinstance(s, str):
-        raise ValueError("numbers are strings like '3/4', never floats")
-    f = Fraction(s)
-    if len(str(abs(f.numerator))) > limit_digits or len(str(f.denominator)) > limit_digits:
-        raise ValueError(f"{s!r} has more than {limit_digits} digits")
-    return f
+RATIONAL = re.compile(r"^-?[0-9]{1,40}(/[1-9][0-9]{0,39})?$")
+
+
+def rational(s: str) -> Fraction:
+    """A number written as 'p' or 'p/q', at most 40 digits each. The shape is checked before parsing:
+    Fraction('1e300000000') would build a 300-million-digit integer first."""
+    if not isinstance(s, str) or not RATIONAL.match(s):
+        raise ValueError("numbers are strings like '3/4' or '-2', at most 40 digits each")
+    return Fraction(s)
 
 
 def arb_of(f: Fraction) -> flint.arb:
